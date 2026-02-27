@@ -23,10 +23,15 @@ public class RedirectController {
     @GetMapping("/{shortenKey}")
     public ResponseEntity<?> redirect (@PathVariable String shortenKey) {
 
-            System.out.println(shortenKey);
-            return ResponseEntity.status(HttpStatus.MOVED_PERMANENTLY)
+            if(shortenKey.charAt(0) == 's') {
+                return ResponseEntity.status(HttpStatus.MOVED_PERMANENTLY)
+                        .location(service.getProDestinationUrl(shortenKey))
+                        .build();
+            }else{
+                return ResponseEntity.status(HttpStatus.MOVED_PERMANENTLY)
                     .location(service.getDestinationUrl(shortenKey))
                     .build();
+            }
 
 
     }

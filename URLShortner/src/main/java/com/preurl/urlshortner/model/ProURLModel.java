@@ -15,14 +15,16 @@ public class ProURLModel {
     @Id
     private String shortUrl ;
 
-    @Column(unique = true , nullable = false )
+    @Column(nullable = false )
     private String userId;
 
-    private String destinationUrl;
-    private LocalDate timeExpiry;
-    private int remainingClicks;
-    private String passHash;
-    private long clickCount;
-    private LocalDate timestamp;
+    private boolean isActive= true;
 
+    private String destinationUrl= null;
+    private LocalDate timeExpiry;
+//    if not then value is (-1)
+    private long remainingClicks = -1;
+    private String passHash = null;
+    private long clickCount = 0;
+    private LocalDate timestamp = LocalDate.now();
 }
