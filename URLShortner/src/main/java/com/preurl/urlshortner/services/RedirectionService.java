@@ -1,5 +1,6 @@
 package com.preurl.urlshortner.services;
 
+import com.preurl.urlshortner.exception.RedirectionLinkNotFoundException;
 import com.preurl.urlshortner.model.ProURLModel;
 import com.preurl.urlshortner.model.SimpleURLModel;
 import com.preurl.urlshortner.repo.ProUrlRepo;
@@ -27,7 +28,6 @@ public class RedirectionService {
         SimpleURLModel data = urlrepo.findById(shortenKey).orElse(null);
 
         if(data == null){
-            System.out.println(data);
             return  UriComponentsBuilder.fromUriString(frontendUrl+"/error")
                     .queryParam("type" , "Not Found")
                     .queryParam("code" , shortenKey)
@@ -46,7 +46,10 @@ public class RedirectionService {
 //      handles correct url
         try {
             URI uri = new URI(data.getDestinationUrl());
-            if(uri.getScheme() != null && uri.getScheme().equals("http") || uri.getScheme().equals("https")){
+            if(uri.getScheme() == null ){
+                throw new RedirectionLinkNotFoundException("Warming: Opening this link can be dangerous");
+            }else{
+            if(uri.getScheme().equals("http") || uri.getScheme().equals("https")){
                 System.out.println("try");
                 return  uri;
             }else {
@@ -56,8 +59,9 @@ public class RedirectionService {
                         .build()
                         .toUri();
             }
+            }
         } catch (Exception e) {
-            throw new RuntimeException("URL is Invalid");
+            throw new RedirectionLinkNotFoundException("URL is Invalid");
         }
 
 
@@ -67,22 +71,22 @@ public class RedirectionService {
     @Transactional
     public URI getProDestinationUrl(String shortenKey) {
 
-        ProURLModel model =  proUrlRepo.findById(shortenKey).orElseThrow(()-> new RuntimeException("Short URL not Found!!!"));
+        ProURLModel model =  proUrlRepo.findById(shortenKey).orElseThrow(()-> new RedirectionLinkNotFoundException("Short URL not Found!!!"));
         System.out.println(model.getClickCount());
         if(!model.isActive()){
-            throw new RuntimeException("Link is disabled..");
+            throw new RedirectionLinkNotFoundException("Link is disabled..");
         }
 
         if(model.getTimeExpiry()==null || model.getTimeExpiry().isBefore(LocalDate.now())){
-            throw new RuntimeException("Link has been expired.. ");
+            throw new RedirectionLinkNotFoundException("Link has been expired.. ");
         }
 
         if(model.getDestinationUrl()==null || model.getDestinationUrl().isBlank()){
-            throw new RuntimeException("Try after sometime...No destination found");
+            throw new RedirectionLinkNotFoundException("Try after sometime...No destination found");
         }
 
         if((model.getRemainingClicks()-model.getClickCount())==0){
-            throw new RuntimeException("Link has hit it's limit");
+            throw new RedirectionLinkNotFoundException("Link has hit it's limit");
         }
 
 //        if(model.getPassHash())
@@ -91,9 +95,8 @@ public class RedirectionService {
         try{
             return new URI(model.getDestinationUrl());
         }catch (Exception e){
-            throw new RuntimeException(e.getMessage());
+            throw new RedirectionLinkNotFoundException(e.getMessage());
         }
-
 
     }
 }

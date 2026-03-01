@@ -3,7 +3,9 @@ package com.preurl.urlshortner.model;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -26,5 +28,10 @@ public class ProURLModel {
     private long remainingClicks = -1;
     private String passHash = null;
     private long clickCount = 0;
-    private LocalDate timestamp = LocalDate.now();
+
+    private LocalDate LastModified = LocalDate.now();
+    private LocalDate CreatedAt = LocalDate.now();
+
+
 }
+
